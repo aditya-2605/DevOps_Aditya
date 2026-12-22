@@ -2,18 +2,17 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>Student Management System</title>
+<title>Student Management</title>
 <style>
-body{font-family:Arial;background:#f1f5f9;margin:0;color:#333}
-header{background:#1e3a8a;color:white;text-align:center;padding:20px}
-.container{width:90%;margin:25px auto}
-.card,.section{background:white;padding:20px;margin-bottom:20px;border-radius:10px}
+body{font-family:Arial;background:#f1f5f9;margin:0}
+header{background:#1e3a8a;color:white;text-align:center;padding:15px}
+.container{width:90%;margin:20px auto}
+.section{background:white;padding:20px;margin-bottom:20px;border-radius:8px}
 input,select,button{padding:10px;margin:5px;border:1px solid #ccc;border-radius:5px}
 button{background:#2563eb;color:white;cursor:pointer}
-.delete{background:red}
-.edit{background:orange}
+.edit{background:orange}.delete{background:red}
 table{width:100%;border-collapse:collapse}
-th,td{padding:12px;border-bottom:1px solid #ddd;text-align:left}
+th,td{padding:10px;border-bottom:1px solid #ddd;text-align:left}
 th{background:#dbeafe}
 .table{overflow-x:auto}
 </style>
@@ -24,7 +23,7 @@ th{background:#dbeafe}
 
 <div class="container">
 
-<div class="card">
+<div class="section">
 <h3>Total Students: <span id="total">0</span></h3>
 <h3>Total Courses: <span id="courses">0</span></h3>
 </div>
@@ -32,41 +31,32 @@ th{background:#dbeafe}
 <div class="section">
 <h2>Add Student</h2>
 <form id="form">
-<input id="roll" placeholder="Roll Number" required>
+<input id="roll" placeholder="Roll No" required>
 <input id="name" placeholder="Name" required>
 <input id="email" type="email" placeholder="Email" required>
 <input id="phone" placeholder="Phone" required>
-
 <select id="gender" required>
 <option value="">Gender</option>
-<option>Male</option>
-<option>Female</option>
-<option>Other</option>
+<option>Male</option><option>Female</option><option>Other</option>
 </select>
-
 <select id="course" required>
 <option value="">Course</option>
-<option>BCA</option><option>BBA</option>
-<option>B.Tech</option><option>MCA</option>
-<option>MBA</option>
+<option>BCA</option><option>BBA</option><option>MCA</option>
+<option>MBA</option><option>B.Tech</option>
 </select>
-
 <button id="submit">Add Student</button>
 </form>
 </div>
 
 <div class="section">
 <h2>Student Records</h2>
-<input id="search" placeholder="Search Students">
-
+<input id="search" placeholder="Search students">
 <div class="table">
 <table>
-<thead>
-<tr>
+<thead><tr>
 <th>Roll</th><th>Name</th><th>Email</th>
 <th>Phone</th><th>Gender</th><th>Course</th><th>Action</th>
-</tr>
-</thead>
+</tr></thead>
 <tbody id="list"></tbody>
 </table>
 </div>
@@ -74,8 +64,7 @@ th{background:#dbeafe}
 </div>
 
 <script>
-let students=JSON.parse(localStorage.getItem("students"))||[];
-let edit=-1;
+let students=JSON.parse(localStorage.getItem("students"))||[],edit=-1;
 let fields=["roll","name","email","phone","gender","course"];
 
 function save(){
@@ -85,51 +74,39 @@ localStorage.setItem("students",JSON.stringify(students));
 function display(data=students){
 list.innerHTML="";
 data.forEach(s=>{
-let i=students.indexOf(s);
-list.innerHTML+=`<tr>
-${fields.map(f=>`<td>${escapeHTML(s[f])}</td>`).join("")}
-<td>
-<button class="edit" onclick="editStudent(${i})">Edit</button>
-<button class="delete" onclick="deleteStudent(${i})">Delete</button>
-</td></tr>`;
+let i=students.indexOf(s),row=document.createElement("tr");
+fields.forEach(f=>{
+let td=document.createElement("td");
+td.textContent=s[f];row.appendChild(td);
 });
-if(!data.length)list.innerHTML='<tr><td colspan="7">No records found</td></tr>';
+let td=document.createElement("td");
+td.innerHTML=`<button class="edit" onclick="editStudent(${i})">Edit</button>
+<button class="delete" onclick="deleteStudent(${i})">Delete</button>`;
+row.appendChild(td);list.appendChild(row);
+});
+if(!data.length)list.innerHTML="<tr><td colspan='7'>No records found</td></tr>";
 total.textContent=students.length;
 courses.textContent=new Set(students.map(s=>s.course)).size;
-}
-
-function escapeHTML(value){
-return String(value).replace(/[&<>"']/g,c=>({
-"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-})[c]);
 }
 
 form.onsubmit=e=>{
 e.preventDefault();
 let s={};
 fields.forEach(f=>s[f]=document.getElementById(f).value.trim());
-
-if(students.some((x,i)=>x.roll.toLowerCase()===s.roll.toLowerCase()&&i!==edit)){
-alert("Roll number already exists");return;
-}
-
-if(edit<0)students.push(s);
-else students[edit]=s;
-
-edit=-1;
-form.reset();
-submit.textContent="Add Student";
+if(students.some((x,i)=>x.roll.toLowerCase()===s.roll.toLowerCase()&&i!==edit))
+return alert("Roll number already exists");
+edit<0?students.push(s):students[edit]=s;
+edit=-1;form.reset();submit.textContent="Add Student";
 save();display();
 };
 
 function editStudent(i){
 fields.forEach(f=>document.getElementById(f).value=students[i][f]);
-edit=i;
-submit.textContent="Update Student";
+edit=i;submit.textContent="Update Student";
 }
 
 function deleteStudent(i){
-if(confirm("Delete this student?")){
+if(confirm("Delete student?")){
 students.splice(i,1);
 if(edit===i){edit=-1;form.reset();submit.textContent="Add Student";}
 else if(edit>i)edit--;
@@ -146,4 +123,3 @@ display();
 </script>
 </body>
 </html>
-
